@@ -336,6 +336,27 @@ Item {
     return id
   }
 
+  // The song on air and its timed lyrics, in a file other plugins can read
+  // (eduardo.widgets shows them on the desktop). One lyrics request a song.
+  FileView {
+    id: nowFile
+    path: root.runtimeDir + "/now.json"
+    printErrors: false
+  }
+
+  function publishNow() {
+    var vid = root.videoId
+    if (vid === "") return
+    root.request("lyrics", { videoId: vid }, function (r) {
+      if (root.videoId !== vid) return
+      var timed = r && r.ok && r.data && r.data.kind === "timed" ? r.data.lines : []
+      // title and artist are read here: they are not set yet when the video id changes
+      nowFile.setText(JSON.stringify({ videoId: vid, title: root.title, artist: root.artist, lines: timed }))
+    })
+  }
+
+  onVideoIdChanged: publishNow()
+
   function finish(id, reply) {
     var entry = root.pending[id]
     if (!entry) return
