@@ -171,7 +171,8 @@ Item {
         { change: function (dir) { svc.saveSetting("browser", Model.cycleList(["", "/usr/bin/chromium", "/usr/bin/google-chrome-stable", "/usr/bin/brave", "/usr/bin/vivaldi-stable"], svc.setting("browser", ""), dir)) } }
       ]
       case "appearance": return [
-        { change: function (dir) { svc.saveSetting("panelZoom", Model.stepNumber(Model.panelZoomFor(svc.setting("panelZoom", 100)), dir * 5, Model.PANEL_ZOOM_RANGE[0], Model.PANEL_ZOOM_RANGE[1])) } }
+        { change: function (dir) { svc.saveSetting("panelZoom", Model.stepNumber(Model.panelZoomFor(svc.setting("panelZoom", 100)), dir * 5, Model.PANEL_ZOOM_RANGE[0], Model.PANEL_ZOOM_RANGE[1])) } },
+        { toggle: function () { svc.saveSetting("lyricsColumn", !svc.setting("lyricsColumn", true)) } }
       ]
       case "bar": return [
         { toggle: function () { svc.saveSetting("barControls", !svc.setting("barControls", true)) } },
@@ -809,6 +810,8 @@ Item {
 
         RowShell { label: "Panel zoom"; help: "Everything in this panel, bigger or smaller"; row: 0
           StepValue { objectName: "panelZoomStep"; row: 0; value: Model.panelZoomFor(root.svc ? root.svc.setting("panelZoom", 100) : 100) + "%" } }
+        RowShell { label: "Lyrics beside the queue"; help: "Only when the screen is wide enough (L)"; row: 1
+          MiniToggle { active: root.svc ? !!root.svc.setting("lyricsColumn", true) : true } }
       }
 
       // ---- Bar and alerts ----

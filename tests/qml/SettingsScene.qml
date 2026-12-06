@@ -30,7 +30,7 @@ ShellRoot {
       globalKeys: true, autostart: true, browser: "",
       eqEnabled: false, eqPreset: "flat", eqBands: "[0,0,0,0,0,0,0,0,0,0]", eqPreamp: 0, eqLoudness: false,
       startPaused: false, startVolume: "last", recycleHeapMb: 400, recycleHours: 12,
-      panelZoom: 100
+      panelZoom: 100, lyricsColumn: true
     })
     function setting(name, fallback) {
       var v = settings ? settings[name] : undefined
@@ -233,6 +233,9 @@ ShellRoot {
         for (var i = 0; i < 6; i++) settingsView.change(-1)
         var zoomAfterLefts = fakeSvc.setting("panelZoom", 0)
         fakeSvc.saveSetting("panelZoom", 100)
+        settingsView.move(1)
+        settingsView.change(1)
+        var lyricsColumnAfterToggle = fakeSvc.setting("lyricsColumn", null)
 
         // On to "bar" (index 4), Enter into content.
         settingsView.switchColumn(); settingsView.move(1)
@@ -331,7 +334,7 @@ ShellRoot {
 
                 console.log("STATE " + JSON.stringify({
                   initial: initial,
-                  appearanceSection: appearanceSection, zoomAfterRight: zoomAfterRight, zoomAfterLefts: zoomAfterLefts,
+                  appearanceSection: appearanceSection, zoomAfterRight: zoomAfterRight, zoomAfterLefts: zoomAfterLefts, lyricsColumnAfterToggle: lyricsColumnAfterToggle,
                   navSection: navSection, barToggleSaved: barToggleSaved,
                   soundSection: soundSection, eqEnabledAfterToggle: eqEnabledAfterToggle, presetAfterCycle: presetAfterCycle,
                   bandsAfterEdit: bandsAfterEdit, presetAfterEdit: presetAfterEdit,

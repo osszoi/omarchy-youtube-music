@@ -108,6 +108,29 @@ class PanelSettings(unittest.TestCase):
         self.assertEqual(z["atJunk"]["card"], z["at100"]["card"] * 2, "a typed 5000% stops at 200%")
         self.assertEqual(z["keys"], [100, 95, 100, 105], "ctrl+0, ctrl+-, ctrl+=, ctrl+=")
 
+    def test_lyrics_column_sits_right_of_everything_and_hides_its_tab(self):
+        on, z = self.state["lyrics"]["on"], self.state["zoom"]
+        self.assertTrue(on["column"])
+        self.assertGreater(on["card"], z["at100"]["card"])
+        self.assertLess(on["heroRight"], on["columnLeft"], on)
+        self.assertEqual(on["tabs"], 3, "no Lyrics tab while the column shows")
+        self.assertEqual(on["tab"], "queue", "the Lyrics tab, if open, gives way to Queue")
+
+    def test_L_hides_the_lyrics_column_and_brings_the_tab_back(self):
+        off, z = self.state["lyrics"]["afterL"], self.state["zoom"]
+        self.assertEqual(off["saved"], False)
+        self.assertFalse(off["column"])
+        self.assertEqual(off["card"], z["at100"]["card"])
+        self.assertEqual(off["tabs"], 4)
+
+    def test_no_room_keeps_the_normal_panel_and_says_so(self):
+        n, z = self.state["lyrics"]["narrow"], self.state["zoom"]
+        self.assertEqual(n["saved"], True)
+        self.assertFalse(n["column"])
+        self.assertEqual(n["card"], z["at100"]["card"])
+        self.assertEqual(n["tabs"], 4)
+        self.assertIn("No room", n["flash"])
+
     def test_esc_brings_the_panel_back(self):
         self.assertEqual(self.state["afterEsc"], {"hero": True, "tabs": True, "settings": False})
 

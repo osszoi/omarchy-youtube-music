@@ -50,7 +50,7 @@ ShellRoot {
       globalKeys: true, autostart: true, browser: "",
       eqEnabled: false, eqPreset: "flat", eqBands: "[0,0,0,0,0,0,0,0,0,0]", eqPreamp: 0, eqLoudness: false,
       startPaused: false, startVolume: "last", recycleHeapMb: 400, recycleHours: 12,
-      panelZoom: 100
+      panelZoom: 100, lyricsColumn: false
     })
     function setting(name, fallback) {
       var v = settings ? settings[name] : undefined
@@ -188,9 +188,10 @@ ShellRoot {
                     var h = win.find(stage, "panelHero")
                     return Math.round(h.mapToItem(card, h.width, 0).x - h.mapToItem(card, 0, 0).x)
                   }
+                  var lyricsState = {}
                   var zoomState = { at100: { card: Math.round(card.width), hero: heroWidth(), padding: card.parent.padding } }
                   var done = function () {
-                    console.log("STATE " + JSON.stringify({ closed: closedState, open: openState, afterEsc: backState, off: offState, signing: signingState, zoom: zoomState }))
+                    console.log("STATE " + JSON.stringify({ closed: closedState, open: openState, afterEsc: backState, off: offState, signing: signingState, zoom: zoomState, lyrics: lyricsState }))
                     Qt.quit()
                   }
                   var zoomWalk = function () {
@@ -203,7 +204,27 @@ ShellRoot {
                         fakeSvc.signingIn = false; fakeSvc.gated = false
                         var ctrl = function (key) { panel.onKey({ key: key, text: "", modifiers: Qt.ControlModifier, accepted: false }); return fakeSvc.setting("panelZoom", 0) }
                         zoomState.keys = [ctrl(Qt.Key_0), ctrl(Qt.Key_Minus), ctrl(Qt.Key_Equal), ctrl(Qt.Key_Equal)]
-                        done()
+                        ctrl(Qt.Key_0)
+                        panel.tab = "lyrics"
+                        fakeSvc.saveSetting("lyricsColumn", true)
+                        win.after(function () {
+                          var hero = win.find(stage, "panelHero"), col = win.find(stage, "lyricsColumn")
+                          lyricsState.on = { card: Math.round(card.width), column: win.shown("lyricsColumn"), tabs: panel.tabs.length, tab: panel.tab,
+                                             heroRight: Math.round(hero.mapToItem(card, hero.width, 0).x), columnLeft: Math.round(col.mapToItem(card, 0, 0).x) }
+                          panel.onKey({ key: Qt.Key_L, text: "L", modifiers: Qt.ShiftModifier, accepted: false })
+                          win.after(function () {
+                            lyricsState.afterL = { saved: fakeSvc.setting("lyricsColumn", null), card: Math.round(card.width), column: win.shown("lyricsColumn"), tabs: panel.tabs.length }
+                            // a screen with no room for the column
+                            card.parent.maxWidth = 700
+                            panel.onKey({ key: Qt.Key_L, text: "L", modifiers: Qt.ShiftModifier, accepted: false })
+                            win.after(function () {
+                              lyricsState.narrow = { saved: fakeSvc.setting("lyricsColumn", null), card: Math.round(card.width), column: win.shown("lyricsColumn"),
+                                                     tabs: panel.tabs.length, flash: panel.flash }
+                              card.parent.maxWidth = 0
+                              done()
+                            })
+                          })
+                        })
                       })
                     })
                   }

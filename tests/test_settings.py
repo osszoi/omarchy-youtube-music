@@ -87,6 +87,9 @@ class SettingsKeyboard(unittest.TestCase):
         self.assertEqual(self.state["zoomAfterRight"], 105)
         self.assertEqual(self.state["zoomAfterLefts"], 80)
 
+    def test_lyrics_column_row_toggles_it(self):
+        self.assertEqual(self.state["lyricsColumnAfterToggle"], False)
+
     def test_left_right_toggles_a_bool_row_and_saves_it(self):
         self.assertEqual(self.state["barToggleSaved"], ["barControls", False])
 

@@ -22,11 +22,20 @@ Panel {
   // Style is shell-wide, so zoom scales what's drawn and the card grows to match
   readonly property real zoom: svc ? Model.panelZoomFor(svc.setting("panelZoom", 100)) / 100 : 1
 
+  readonly property real lyricsWidth: Style.space(360)
+  readonly property real lyricsGap: Style.space(22)
+  readonly property real baseWidth: Style.space(560)
+  readonly property bool lyricsWanted: svc ? !!svc.setting("lyricsColumn", true) : false
+  readonly property bool lyricsFits: {
+    var wide = (baseWidth + lyricsGap + lyricsWidth) * zoom
+    return panel.fittedContentWidth(wide) >= Math.round(wide)
+  }
+  readonly property bool lyricsSide: lyricsWanted && lyricsFits && !!svc && !svc.gated && !svc.closed
 
   readonly property var tabs: [
     { key: "queue", label: "Queue" }, { key: "search", label: "Search" },
-    { key: "library", label: "Library" }, { key: "lyrics", label: "Lyrics" }
-  ]
+    { key: "library", label: "Library" }
+  ].concat(lyricsSide ? [] : [{ key: "lyrics", label: "Lyrics" }])
   property string tab: "queue"
   property var pages: []
   readonly property var view: pages.length > 0 ? detailView
@@ -49,7 +58,20 @@ Panel {
     Qt.callLater(function () {
       root.focusKeys()
       if (root.view && root.view.shown) root.view.shown()
+      if (root.lyricsSide) sideLyrics.load()
     })
+  }
+
+  onLyricsSideChanged: {
+    if (lyricsSide && tab === "lyrics") { if (pages.length) tab = "queue"; else showTab("queue") }
+    if (lyricsSide && opened) sideLyrics.load()
+  }
+
+  function toggleLyricsSide() {
+    if (!svc) return
+    var turningOn = !lyricsWanted
+    svc.saveSetting("lyricsColumn", turningOn)
+    if (turningOn && !lyricsFits) say("No room for the lyrics on this screen")
   }
 
   function focusKeys() { keys.forceActiveFocus() }
@@ -211,7 +233,8 @@ Panel {
       case "1": root.showTab("queue"); break
       case "2": root.showTab("search"); break
       case "3": root.showTab("library"); break
-      case "4": root.showTab("lyrics"); break
+      case "4": if (!root.lyricsSide) root.showTab("lyrics"); else handled = false; break
+      case "L": root.toggleLyricsSide(); break
       case "n": svc.next(); break
       case "p": svc.previous(); break
       case ",": svc.seekBy(-10); break
@@ -275,7 +298,7 @@ Panel {
     open: root.opened
     focusTarget: keys
     padding: Math.round(Style.spacing.popupPadding * root.zoom)
-    contentWidth: panel.fittedContentWidth(Style.space(560) * root.zoom)
+    contentWidth: panel.fittedContentWidth((root.baseWidth + (root.lyricsSide ? root.lyricsGap + root.lyricsWidth : 0)) * root.zoom)
     // Gated or off, the card is all there is: no empty stage under it.
     contentHeight: root.svc && root.svc.gated && !root.settingsOpen
       ? panel.fittedContentHeight((hero.implicitHeight + gate.implicitHeight + Style.space(20)) * root.zoom)
@@ -295,6 +318,12 @@ Panel {
       focus: true
       Keys.onPressed: function (event) { root.onKey(event) }
 
+      // zero-size anchor: the lyrics column starts here
+      Item {
+        id: mainEdge
+        x: parent.width - (root.lyricsSide ? root.lyricsGap + root.lyricsWidth : 0)
+      }
+
       Views.NowPlaying {
         id: hero
         objectName: "panelHero"
@@ -302,7 +331,7 @@ Panel {
         visible: !root.settingsOpen
         anchors.top: parent.top
         anchors.left: parent.left
-        anchors.right: parent.right
+        anchors.right: mainEdge.left
         svc: root.svc
         bar: root.bar
         reserveRight: brand.width
@@ -313,7 +342,7 @@ Panel {
         id: brand
         objectName: "panelBrand"
         anchors.top: parent.top
-        anchors.right: parent.right
+        anchors.right: mainEdge.left
         // The power button's box reaches into the card's padding, like "?".
         anchors.rightMargin: -Math.min(Style.space(8), Math.max(0, Style.spacing.popupPadding - Style.space(2)))
         svc: root.svc
@@ -327,7 +356,7 @@ Panel {
         id: gate
         anchors.top: hero.bottom
         anchors.topMargin: Style.space(12)
-        width: parent.width
+        width: mainEdge.x
         visible: root.svc ? root.svc.gated && !root.settingsOpen : false
         svc: root.svc
         bar: root.bar
@@ -338,7 +367,7 @@ Panel {
         objectName: "offCard"
         anchors.top: hero.bottom
         anchors.topMargin: Style.space(18)
-        width: parent.width
+        width: mainEdge.x
         visible: keys.off && !root.settingsOpen
         svc: root.svc
         bar: root.bar
@@ -377,7 +406,7 @@ Panel {
 
       Row {
         anchors.verticalCenter: tabRow.verticalCenter
-        anchors.right: parent.right
+        anchors.right: mainEdge.left
         spacing: Style.space(6)
         visible: root.pages.length > 0 && !root.settingsOpen
         Views.HitButton {
@@ -398,7 +427,7 @@ Panel {
         anchors.top: root.settingsOpen ? parent.top : tabRow.bottom
         anchors.topMargin: root.settingsOpen ? 0 : Style.space(10)
         anchors.left: parent.left
-        anchors.right: parent.right
+        anchors.right: mainEdge.left
         anchors.bottom: footer.top
         anchors.bottomMargin: Style.space(8)
 
@@ -442,7 +471,7 @@ Panel {
       Item {
         id: footer
         anchors.left: parent.left
-        anchors.right: parent.right
+        anchors.right: mainEdge.left
         anchors.bottom: parent.bottom
         height: Style.space(32)
 
@@ -505,6 +534,61 @@ Panel {
           }
         }
         Views.KeyHint { id: allKeysSizer; visible: false; keys: "?"; label: "all keys"; bar: root.bar }
+      }
+
+      Item {
+        id: lyricsColumn
+        objectName: "lyricsColumn"
+        visible: root.lyricsSide
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        width: root.lyricsWidth
+
+        Rectangle {
+          x: -root.lyricsGap / 2
+          width: 1
+          height: parent.height
+          color: Util.alpha(root.fg, 0.12)
+        }
+
+        Text {
+          anchors.left: parent.left
+          anchors.verticalCenter: lyricsHide.verticalCenter
+          text: "LYRICS"
+          textFormat: Text.PlainText
+          color: Util.alpha(root.fg, 0.55)
+          font.family: root.family
+          font.pixelSize: Style.font.caption
+          font.letterSpacing: Style.space(1)
+        }
+
+        Views.HitButton {
+          id: lyricsHide
+          objectName: "lyricsHide"
+          anchors.top: parent.top
+          anchors.right: parent.right
+          anchors.rightMargin: -Math.min(Style.space(8), Math.max(0, Style.spacing.popupPadding - Style.space(2)))
+          width: lyricsHideHint.implicitWidth + Style.space(16)
+          foreground: root.fg
+          tooltipText: "Hide the lyrics (L)"
+          onClicked: root.toggleLyricsSide()
+          Views.KeyHint { id: lyricsHideHint; anchors.centerIn: parent; keys: "L"; label: "hide"; bar: root.bar }
+        }
+
+        Views.LyricsView {
+          id: sideLyrics
+          objectName: "sideLyrics"
+          anchors.top: lyricsHide.bottom
+          anchors.topMargin: Style.space(10)
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          active: root.opened && root.lyricsSide
+          svc: root.svc
+          bar: root.bar
+          panel: root
+        }
       }
     }
   }

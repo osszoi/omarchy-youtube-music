@@ -19,8 +19,11 @@ Item {
   property int contentHeight: Style.space(200)
   default property alias contentItem: contentHolder.children
 
+  // a screen this wide at most (0: no limit), like the real panel's cap
+  property real maxWidth: 0
   function fittedContentWidth(width, cap) {
     var w = Math.max(1, Number(width) || 1)
+    if (root.maxWidth > 0) w = Math.min(w, root.maxWidth)
     return Math.round(cap !== undefined && Number(cap) > 0 ? Math.min(w, Number(cap)) : w)
   }
   function fittedContentHeight(implicitHeight, cap) {
