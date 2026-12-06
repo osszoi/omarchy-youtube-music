@@ -27,7 +27,8 @@ Item {
 
   readonly property var sections: [
     { key: "account", label: "Account" }, { key: "sound", label: "Sound" },
-    { key: "playback", label: "Playback" }, { key: "bar", label: "Bar and alerts" },
+    { key: "playback", label: "Playback" }, { key: "appearance", label: "Appearance" },
+    { key: "bar", label: "Bar and alerts" },
     { key: "keys", label: "Keys" }, { key: "advanced", label: "Advanced" }, { key: "about", label: "About" }
   ]
   property int navIndex: 0
@@ -168,6 +169,9 @@ Item {
         { change: function (dir) { svc.saveSetting("startVolume", Model.cycleList(["last", "25", "50", "75", "100"], String(svc.setting("startVolume", "last")), dir)) } },
         { toggle: function () { svc.saveSetting("autostart", !svc.setting("autostart", true)) } },
         { change: function (dir) { svc.saveSetting("browser", Model.cycleList(["", "/usr/bin/chromium", "/usr/bin/google-chrome-stable", "/usr/bin/brave", "/usr/bin/vivaldi-stable"], svc.setting("browser", ""), dir)) } }
+      ]
+      case "appearance": return [
+        { change: function (dir) { svc.saveSetting("panelZoom", Model.stepNumber(Model.panelZoomFor(svc.setting("panelZoom", 100)), dir * 5, Model.PANEL_ZOOM_RANGE[0], Model.PANEL_ZOOM_RANGE[1])) } }
       ]
       case "bar": return [
         { toggle: function () { svc.saveSetting("barControls", !svc.setting("barControls", true)) } },
@@ -796,6 +800,15 @@ Item {
           row: 4
           StepValue { row: 4; value: (function () { var b = root.svc ? root.svc.setting("browser", "") : ""; return b !== "" ? b.split("/").pop() : "Auto" })() }
         }
+      }
+
+      Column {
+        visible: root.section === "appearance"
+        width: parent.width
+        spacing: Style.space(6)
+
+        RowShell { label: "Panel zoom"; help: "Everything in this panel, bigger or smaller"; row: 0
+          StepValue { objectName: "panelZoomStep"; row: 0; value: Model.panelZoomFor(root.svc ? root.svc.setting("panelZoom", 100) : 100) + "%" } }
       }
 
       // ---- Bar and alerts ----

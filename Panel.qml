@@ -19,6 +19,9 @@ Panel {
 
   readonly property color fg: bar ? bar.foreground : Color.foreground
   readonly property string family: bar ? bar.fontFamily : Style.font.family
+  // Style is shell-wide, so zoom scales what's drawn and the card grows to match
+  readonly property real zoom: svc ? Model.panelZoomFor(svc.setting("panelZoom", 100)) / 100 : 1
+
 
   readonly property var tabs: [
     { key: "queue", label: "Queue" }, { key: "search", label: "Search" },
@@ -163,6 +166,7 @@ Panel {
       event.accepted = true
       return
     }
+    if (root.zoomKey(event)) { event.accepted = true; return }
     if (root.settingsOpen) {
       if (k === Qt.Key_Tab || k === Qt.Key_Backtab) { settingsView.switchColumn(); event.accepted = true; return }
       if (k === Qt.Key_Down) { settingsView.move(1); event.accepted = true; return }
@@ -235,6 +239,18 @@ Panel {
     event.accepted = handled
   }
 
+  function zoomKey(event) {
+    if (!(event.modifiers & Qt.ControlModifier)) return false
+    var k = event.key
+    var now = Math.round(root.zoom * 100)
+    var to = k === Qt.Key_0 ? 100 : k === Qt.Key_Equal || k === Qt.Key_Plus ? now + 5 : k === Qt.Key_Minus ? now - 5 : 0
+    if (!to) return false
+    to = Model.panelZoomFor(to)
+    root.svc.saveSetting("panelZoom", to)
+    root.say("Zoom " + to + "%")
+    return true
+  }
+
   // g / o: the artist or album of the row under the cursor, else of the song.
   function openArtist(row) {
     var it = row && row.item && row.item.videoId ? row.item : (svc.hasTrack ? svc.player : null)
@@ -258,20 +274,24 @@ Panel {
     bar: root.bar
     open: root.opened
     focusTarget: keys
-    contentWidth: panel.fittedContentWidth(Style.space(560))
+    padding: Math.round(Style.spacing.popupPadding * root.zoom)
+    contentWidth: panel.fittedContentWidth(Style.space(560) * root.zoom)
     // Gated or off, the card is all there is: no empty stage under it.
     contentHeight: root.svc && root.svc.gated && !root.settingsOpen
-      ? panel.fittedContentHeight(hero.implicitHeight + gate.implicitHeight + Style.space(20))
+      ? panel.fittedContentHeight((hero.implicitHeight + gate.implicitHeight + Style.space(20)) * root.zoom)
       : root.svc && root.svc.closed && !root.settingsOpen
-      ? panel.fittedContentHeight(hero.implicitHeight + offCard.implicitHeight + Style.space(28))
-      : panel.cappedContentHeight(Style.space(660))
+      ? panel.fittedContentHeight((hero.implicitHeight + offCard.implicitHeight + Style.space(28)) * root.zoom)
+      : panel.cappedContentHeight(Style.space(660) * root.zoom)
 
     // A plain Item, not a FocusScope: a scope hands focus back to the child
     // that had it, so the search field would keep the keys after Enter.
     // Keys the field does not take still bubble up to here.
     Item {
       id: keys
-      anchors.fill: parent
+      width: parent.width / root.zoom
+      height: parent.height / root.zoom
+      scale: root.zoom
+      transformOrigin: Item.TopLeft
       focus: true
       Keys.onPressed: function (event) { root.onKey(event) }
 

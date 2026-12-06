@@ -29,7 +29,8 @@ ShellRoot {
       barControls: true, showTitle: true, maxLabelWidth: 160, showWhenIdle: true, notify: true,
       globalKeys: true, autostart: true, browser: "",
       eqEnabled: false, eqPreset: "flat", eqBands: "[0,0,0,0,0,0,0,0,0,0]", eqPreamp: 0, eqLoudness: false,
-      startPaused: false, startVolume: "last", recycleHeapMb: 400, recycleHours: 12
+      startPaused: false, startVolume: "last", recycleHeapMb: 400, recycleHours: 12,
+      panelZoom: 100
     })
     function setting(name, fallback) {
       var v = settings ? settings[name] : undefined
@@ -182,7 +183,7 @@ ShellRoot {
           win.click("preampStep", 0.1)         // the left arrow: one dB down
           m.preampDelta = fakeSvc.setting("eqPreamp", 0) - preampBefore
 
-          inSection(4, function () {
+          inSection(5, function () {
             var row = win.find(stage, "globalKeysRow")
             var text = row ? win.find(row, "rowText") : null
             m.keysRowTextTop = text ? text.y : null
@@ -221,9 +222,20 @@ ShellRoot {
       onTriggered: {
         var initial = { section: settingsView.section, column: settingsView.column, cursor: settingsView.cursor }
 
-        // Tab into the nav column, move to "bar" (index 3), Enter into content.
+        // Tab into the nav column, move to "appearance" (index 3): ←→ steps the
+        // panel zoom by 5%, and never past its range.
         settingsView.switchColumn()
         settingsView.move(1); settingsView.move(1); settingsView.move(1)
+        var appearanceSection = settingsView.section
+        settingsView.act()
+        settingsView.change(1)
+        var zoomAfterRight = fakeSvc.setting("panelZoom", 0)
+        for (var i = 0; i < 6; i++) settingsView.change(-1)
+        var zoomAfterLefts = fakeSvc.setting("panelZoom", 0)
+        fakeSvc.saveSetting("panelZoom", 100)
+
+        // On to "bar" (index 4), Enter into content.
+        settingsView.switchColumn(); settingsView.move(1)
         var navSection = settingsView.section
         settingsView.act()
         // Toggle "Previous, play/pause and next in the bar" with ←→.
@@ -232,7 +244,7 @@ ShellRoot {
 
         // Sound: the master toggle, then preset cycle, then edit band 0
         // (which switches to custom).
-        settingsView.switchColumn(); settingsView.move(-2); settingsView.act()  // bar(3) -> sound(1)
+        settingsView.switchColumn(); settingsView.move(-3); settingsView.act()  // bar(4) -> sound(1)
         var soundSection = settingsView.section
         settingsView.change(1)          // cursor 0: Equalizer off -> on
         var eqEnabledAfterToggle = fakeSvc.setting("eqEnabled", false)
@@ -254,13 +266,13 @@ ShellRoot {
             var sleepAfter = fakeSvc.sleepMode
 
             // Keys: "All keys" button.
-            settingsView.switchColumn(); settingsView.move(2); settingsView.act()  // playback(2) -> keys(4)
+            settingsView.switchColumn(); settingsView.move(3); settingsView.act()  // playback(2) -> keys(5)
             settingsView.move(1)
             settingsView.act()
 
             // Advanced: a clean frame of the section, then clear cache
             // (async-in-fake, resolves at once) and the two-step erase confirm.
-            settingsView.switchColumn(); settingsView.move(1); settingsView.act()  // keys(4) -> advanced(5)
+            settingsView.switchColumn(); settingsView.move(1); settingsView.act()  // keys(5) -> advanced(6)
 
             win.grab(Quickshell.env("YOUTUBE_MUSIC_SCENE_OUT4"), function () {
               settingsView.move(2)
@@ -286,7 +298,7 @@ ShellRoot {
               // Account: entering the section fetches the real account info
               // at once (the fake resolves synchronously); "Switch account"
               // needs one Enter, "Sign out" needs two.
-              settingsView.switchColumn(); settingsView.move(-5); settingsView.act()  // advanced(5) -> account(0)
+              settingsView.switchColumn(); settingsView.move(-6); settingsView.act()  // advanced(6) -> account(0)
               var accountInfoCallsAfterEnter = fakeSvc.accountInfoCalls
               var accountNameShown = fakeSvc.accountDetails.name
               var accountEmailShown = fakeSvc.accountDetails.email
@@ -309,7 +321,7 @@ ShellRoot {
                 var signOutArmedAfterSecond = settingsView.signOutArmed
 
                 // About: version text, engine version fetched on entry.
-                settingsView.switchColumn(); settingsView.move(6); settingsView.act()  // account(0) -> about(6)
+                settingsView.switchColumn(); settingsView.move(7); settingsView.act()  // account(0) -> about(7)
                 var aboutSection = settingsView.section
                 var engineVersionAfter = settingsView.engineVersionText
 
@@ -319,6 +331,7 @@ ShellRoot {
 
                 console.log("STATE " + JSON.stringify({
                   initial: initial,
+                  appearanceSection: appearanceSection, zoomAfterRight: zoomAfterRight, zoomAfterLefts: zoomAfterLefts,
                   navSection: navSection, barToggleSaved: barToggleSaved,
                   soundSection: soundSection, eqEnabledAfterToggle: eqEnabledAfterToggle, presetAfterCycle: presetAfterCycle,
                   bandsAfterEdit: bandsAfterEdit, presetAfterEdit: presetAfterEdit,

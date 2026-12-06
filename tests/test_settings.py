@@ -82,6 +82,11 @@ class SettingsKeyboard(unittest.TestCase):
         self.assertEqual(self.state["soundSection"], "sound")
         self.assertEqual(self.state["aboutSection"], "about")
 
+    def test_panel_zoom_steps_by_five_and_stops_at_80(self):
+        self.assertEqual(self.state["appearanceSection"], "appearance")
+        self.assertEqual(self.state["zoomAfterRight"], 105)
+        self.assertEqual(self.state["zoomAfterLefts"], 80)
+
     def test_left_right_toggles_a_bool_row_and_saves_it(self):
         self.assertEqual(self.state["barToggleSaved"], ["barControls", False])
 
@@ -220,7 +225,7 @@ class SettingsSource(unittest.TestCase):
     def test_every_row_and_stepper_says_which_row_it_is(self):
         rows, steps = self.rows(), self.steppers()
         self.assertGreaterEqual(len(rows), 20)
-        self.assertEqual(len(steps), 8)
+        self.assertEqual(len(steps), 9)
         for use in rows + steps:
             self.assertRegex(use, r"\brow: \d+", use[:80])
 

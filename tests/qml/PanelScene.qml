@@ -49,7 +49,8 @@ ShellRoot {
       barControls: true, showTitle: true, maxLabelWidth: 160, showWhenIdle: true, notify: true,
       globalKeys: true, autostart: true, browser: "",
       eqEnabled: false, eqPreset: "flat", eqBands: "[0,0,0,0,0,0,0,0,0,0]", eqPreamp: 0, eqLoudness: false,
-      startPaused: false, startVolume: "last", recycleHeapMb: 400, recycleHours: 12
+      startPaused: false, startVolume: "last", recycleHeapMb: 400, recycleHours: 12,
+      panelZoom: 100
     })
     function setting(name, fallback) {
       var v = settings ? settings[name] : undefined
@@ -183,13 +184,32 @@ ShellRoot {
                     panel.onKey({ key: e.key, text: e.text, modifiers: 0, accepted: false })
                   })
                   var signingState = { calls: fakeSvc.calls.slice(before) }
+                  var heroWidth = function () {
+                    var h = win.find(stage, "panelHero")
+                    return Math.round(h.mapToItem(card, h.width, 0).x - h.mapToItem(card, 0, 0).x)
+                  }
+                  var zoomState = { at100: { card: Math.round(card.width), hero: heroWidth(), padding: card.parent.padding } }
                   var done = function () {
-                    console.log("STATE " + JSON.stringify({ closed: closedState, open: openState, afterEsc: backState, off: offState, signing: signingState }))
+                    console.log("STATE " + JSON.stringify({ closed: closedState, open: openState, afterEsc: backState, off: offState, signing: signingState, zoom: zoomState }))
                     Qt.quit()
                   }
+                  var zoomWalk = function () {
+                    fakeSvc.saveSetting("panelZoom", 125)
+                    win.after(function () {
+                      zoomState.at125 = { card: Math.round(card.width), hero: heroWidth(), padding: card.parent.padding }
+                      fakeSvc.saveSetting("panelZoom", 5000)
+                      win.after(function () {
+                        zoomState.atJunk = { card: Math.round(card.width) }
+                        fakeSvc.signingIn = false; fakeSvc.gated = false
+                        var ctrl = function (key) { panel.onKey({ key: key, text: "", modifiers: Qt.ControlModifier, accepted: false }); return fakeSvc.setting("panelZoom", 0) }
+                        zoomState.keys = [ctrl(Qt.Key_0), ctrl(Qt.Key_Minus), ctrl(Qt.Key_Equal), ctrl(Qt.Key_Equal)]
+                        done()
+                      })
+                    })
+                  }
                   var out2 = Quickshell.env("YOUTUBE_MUSIC_SCENE_OUT2")
-                  if (out2) card.grabToImage(function (r) { r.saveToFile(out2); done() })
-                  else done()
+                  if (out2) card.grabToImage(function (r) { r.saveToFile(out2); zoomWalk() })
+                  else zoomWalk()
                 })
               })
             }

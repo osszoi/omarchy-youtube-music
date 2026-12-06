@@ -57,7 +57,7 @@ In the panel: `space` play/pause, `n`/`p` next/previous, `,`/`.` seek 10 s,
 `1`–`4` or `←`/`→` tabs, `/` search, `↵` play or open, `e` play next,
 `a` add to queue, `R` radio, `g` artist, `o` album, `x` remove and `J`/`K`
 move in the queue, `[`/`]` filter or section, `w` show the YouTube window,
-`esc` back or close, `?` all keys. The line at the bottom of the panel shows
+`esc` back or close, `ctrl` + `-`/`=`/`0` zoom out, in or back to 100%, `?` all keys. The line at the bottom of the panel shows
 the few you use most (the view's main key, play, next, like); `?` there, typed
 or clicked, lists every key.
 
@@ -101,8 +101,10 @@ signed out), Sound (an equalizer —
 presets or ten bands, a preamp and a loudness compressor — built lazily in
 the page as WebAudio, only once a setting actually needs it), Playback
 (sleep timer, including "end of song", and what happens when YouTube Music starts),
-Bar and alerts, Keys, Advanced (memory limits, clear cache, erase the
-engine's profile, reset settings) and About. `↑`/`↓` move, `←`/`→` change a
+Appearance (panel zoom, 80–200% in 5% steps: the panel's text, icons and
+spacing get bigger or smaller, the bar widget stays as it is), Bar and alerts, Keys,
+Advanced (memory limits, clear cache, erase the engine's profile, reset
+settings) and About. `↑`/`↓` move, `←`/`→` change a
 row's value, `Tab` switches between the section list and the rows, `Enter`
 acts, `Esc` goes back. Every setting also shows up in Omarchy's own plugin
 settings screen (`manifest.json`'s schema). Audio quality (bitrate, codec)

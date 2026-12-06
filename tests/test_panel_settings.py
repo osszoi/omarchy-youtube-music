@@ -10,6 +10,7 @@ shell or a desktop session is missing.
 """
 import testenv  # noqa: F401 - isolates HOME/XDG_*/YOUTUBE_MUSIC_* before anything else runs
 import json
+import math
 import os
 import re
 import shutil
@@ -95,6 +96,17 @@ class PanelSettings(unittest.TestCase):
         # A key that lands in the panel while Google's window is open (or
         # hidden, saving the sign-in) neither cancels it nor opens another.
         self.assertEqual(self.state["signing"]["calls"], [])
+
+    def test_zoom_grows_the_card_and_everything_in_it(self):
+        z = self.state["zoom"]
+        js_round = lambda x: math.floor(x + 0.5)
+        self.assertEqual(z["at125"]["card"], js_round(z["at100"]["card"] * 1.25))
+        self.assertEqual(z["at125"]["padding"], js_round(z["at100"]["padding"] * 1.25))
+        # the content fills the card at any zoom: scaled, not just re-laid out
+        for k in ("at100", "at125"):
+            self.assertLessEqual(abs(z[k]["hero"] - (z[k]["card"] - 2 * z[k]["padding"])), 1, z)
+        self.assertEqual(z["atJunk"]["card"], z["at100"]["card"] * 2, "a typed 5000% stops at 200%")
+        self.assertEqual(z["keys"], [100, 95, 100, 105], "ctrl+0, ctrl+-, ctrl+=, ctrl+=")
 
     def test_esc_brings_the_panel_back(self):
         self.assertEqual(self.state["afterEsc"], {"hero": True, "tabs": True, "settings": False})

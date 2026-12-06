@@ -247,6 +247,16 @@ test("recycle knobs are clamped to a range the page can live with", () => {
   assert.equal(M.recycleHoursFor(24), 24)
 })
 
+test("panel zoom is a whole percent between 80 and 200", () => {
+  assert.equal(M.panelZoomFor(undefined), 100)
+  assert.equal(M.panelZoomFor(""), 100)
+  assert.equal(M.panelZoomFor("abc"), 100)
+  assert.equal(M.panelZoomFor(0), 80)
+  assert.equal(M.panelZoomFor(1000), 200)
+  assert.equal(M.panelZoomFor("125"), 125)
+  assert.equal(M.panelZoomFor(112.6), 113)
+})
+
 test("sleep timer: a fade cut short gives the volume back", () => {
   assert.equal(M.sleepVolumeToRestore(-1), null, "no fade running: nothing to give back")
   assert.equal(M.sleepVolumeToRestore(0), 0)
