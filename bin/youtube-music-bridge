@@ -191,7 +191,7 @@ def _real_forbidden_dirs():
     real_home = _real_home()
     uid = os.getuid()
     dirs = [real_home / ".local" / "share" / PLUGIN_ID, real_home / ".cache" / PLUGIN_ID,
-            pathlib.Path(f"/run/user/{uid}") / PLUGIN_ID]
+            real_home / ".local" / "state" / PLUGIN_ID, pathlib.Path(f"/run/user/{uid}") / PLUGIN_ID]
     dirs.append(real_home / ".config" / "omarchy")
     return dirs
 

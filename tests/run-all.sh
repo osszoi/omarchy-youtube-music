@@ -43,7 +43,7 @@ path_overlaps() {  # $1 candidate, $2 forbidden
   return 1
 }
 for id in eduardo.youtube-music; do
-  for forbidden in "$REAL_HOME/.local/share/$id" "$REAL_HOME/.cache/$id" "/run/user/$(id -u)/$id" "$REAL_HOME/.config/omarchy"; do
+  for forbidden in "$REAL_HOME/.local/share/$id" "$REAL_HOME/.cache/$id" "$REAL_HOME/.local/state/$id" "/run/user/$(id -u)/$id" "$REAL_HOME/.config/omarchy"; do
     for candidate in "$HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$XDG_STATE_HOME" \
                       "$YOUTUBE_MUSIC_RUNTIME_DIR" "$YOUTUBE_MUSIC_PROFILE_DIR" "${YOUTUBE_MUSIC_CACHE_DIR:-}"; do
       [ -z "$candidate" ] && continue
