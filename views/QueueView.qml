@@ -93,6 +93,7 @@ Item {
   }
 
   RowList {
+    objectName: "queueList"
     id: list
     anchors.fill: parent
     bar: view.bar

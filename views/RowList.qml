@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls as QQC
 import qs.Ui
 import qs.Commons
 import "../lib/Model.js" as Model
@@ -32,6 +33,24 @@ ListView {
   cacheBuffer: 200
   spacing: 0
 
+  readonly property bool overflows: contentHeight > height + 1
+  readonly property real rowWidth: width - (overflows ? scrollBar.width + Style.space(4) : 0)
+
+  // the shell's own wheel step: Qt's default barely moves here
+  WheelScroll { flickable: list; stepHeight: Style.space(46) }
+
+  QQC.ScrollBar.vertical: QQC.ScrollBar {
+    id: scrollBar
+    objectName: "rowScrollBar"
+    policy: list.overflows ? QQC.ScrollBar.AlwaysOn : QQC.ScrollBar.AlwaysOff
+    background: null
+    contentItem: Rectangle {
+      implicitWidth: Style.space(6)
+      radius: width / 2
+      color: Util.alpha(list.fg, scrollBar.pressed ? 0.55 : scrollBar.hovered ? 0.4 : 0.22)
+    }
+  }
+
   onCursorChanged: if (cursor >= 0 && cursor < count) positionViewAtIndex(cursor, ListView.Contain)
   onRowsChanged: if (cursor >= rows.length) cursor = Model.firstRow(rows)
 
@@ -61,7 +80,7 @@ ListView {
     // one of the row's own buttons, so they do not hide under it.
     readonly property bool showActions: selected || rowHover.hovered
 
-    width: ListView.view ? ListView.view.width : 0
+    width: list.rowWidth
     height: isHeader ? Style.space(30) : Style.space(46)
 
     // ---- section header

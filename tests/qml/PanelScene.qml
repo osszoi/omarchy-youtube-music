@@ -70,7 +70,12 @@ ShellRoot {
     function accountSignOut(cb) { if (cb) cb({ ok: true, data: {} }) }
     // Everything a view may call: recorded, never acted on.
     property var calls: []
-    function request(op, args, cb) { calls.push(op); if (cb) cb({ ok: false, error: "not-found" }); return 0 }
+    property var queueItems: []
+    function request(op, args, cb) {
+      calls.push(op)
+      if (op === "queue" && queueItems.length) { if (cb) cb({ ok: true, data: { index: 0, items: queueItems } }); return 0 }
+      if (cb) cb({ ok: false, error: "not-found" }); return 0
+    }
     function report(code) {}
     function startEngine() { calls.push("startEngine") }
     function restartEngine() {}
@@ -189,9 +194,10 @@ ShellRoot {
                     return Math.round(h.mapToItem(card, h.width, 0).x - h.mapToItem(card, 0, 0).x)
                   }
                   var lyricsState = {}
+                  var scrollState = {}
                   var zoomState = { at100: { card: Math.round(card.width), hero: heroWidth(), padding: card.parent.padding } }
                   var done = function () {
-                    console.log("STATE " + JSON.stringify({ closed: closedState, open: openState, afterEsc: backState, off: offState, signing: signingState, zoom: zoomState, lyrics: lyricsState }))
+                    console.log("STATE " + JSON.stringify({ closed: closedState, open: openState, afterEsc: backState, off: offState, signing: signingState, zoom: zoomState, lyrics: lyricsState, scroll: scrollState }))
                     Qt.quit()
                   }
                   var zoomWalk = function () {
@@ -221,7 +227,21 @@ ShellRoot {
                               lyricsState.narrow = { saved: fakeSvc.setting("lyricsColumn", null), card: Math.round(card.width), column: win.shown("lyricsColumn"),
                                                      tabs: panel.tabs.length, flash: panel.flash }
                               card.parent.maxWidth = 0
-                              done()
+                              // a long queue: one wheel notch moves three rows, and a bar shows where you are
+                              var many = []
+                              for (var q = 0; q < 40; q++) many.push({ videoId: "V" + q, title: "Song " + q, artists: [{ name: "Artist" }], duration: 200 })
+                              fakeSvc.queueItems = many
+                              panel.showTab("queue")
+                              win.after(function () {
+                                var ql = win.find(stage, "queueList")
+                                var before = ql.contentY
+                                tc.mouseWheel(ql, ql.width / 2, ql.height / 2, 0, -120)
+                                scrollState.notch = Math.round(ql.contentY - before)
+                                scrollState.row = Style.space(46)
+                                var bar = win.find(ql, "rowScrollBar")
+                                scrollState.bar = !!bar && bar.visible && bar.size < 1
+                                done()
+                              })
                             })
                           })
                         })

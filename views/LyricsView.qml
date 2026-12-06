@@ -1,4 +1,5 @@
 import QtQuick
+import qs.Ui
 import qs.Commons
 import "../lib/Model.js" as Model
 
@@ -92,6 +93,7 @@ Item {
     preferredHighlightBegin: height * 0.35
     preferredHighlightEnd: height * 0.45
     highlightMoveDuration: 240
+    WheelScroll { flickable: lines; stepHeight: Style.space(24) }
     delegate: Text {
       required property var modelData
       required property int index
@@ -121,6 +123,7 @@ Item {
     clip: true
     contentHeight: plainText.implicitHeight
     boundsBehavior: Flickable.StopAtBounds
+    WheelScroll { flickable: plain; stepHeight: Style.space(24) }
     Text {
       id: plainText
       width: plain.width

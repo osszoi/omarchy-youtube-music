@@ -131,6 +131,11 @@ class PanelSettings(unittest.TestCase):
         self.assertEqual(n["tabs"], 4)
         self.assertIn("No room", n["flash"])
 
+    def test_one_wheel_notch_moves_three_rows_and_a_scrollbar_shows(self):
+        s = self.state["scroll"]
+        self.assertEqual(s["notch"], 3 * s["row"], s)
+        self.assertTrue(s["bar"], "a long list shows its scrollbar")
+
     def test_esc_brings_the_panel_back(self):
         self.assertEqual(self.state["afterEsc"], {"hero": True, "tabs": True, "settings": False})
 
