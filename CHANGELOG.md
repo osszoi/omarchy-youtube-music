@@ -4,6 +4,7 @@
 
 - Settings > Appearance > Panel zoom (80–200%): scales the panel's text, icons and spacing.
 - `ctrl` + `-` / `=` / `0` in the panel: zoom out, in, back to 100%.
+- Library > History: what you played, by day.
 - A paused cover and the sign-in pulse stay sharp at any zoom.
 - Tests: the test-mode guard also refuses the real state dir.
 
