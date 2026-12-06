@@ -32,9 +32,8 @@ ShellRoot {
       anchors.fill: parent
       Views.SignInCard { id: card; width: parent.width - 40; x: 20; y: 20; svc: fakeSvc }
     }
-    // children[0] is the pulse icon; children[1] is its layer's
-    // ShaderEffectSource (layer.enabled: true adds one), always present.
-    function texts() { return { title: card.children[2].text, body: card.children[3].text } }
+    // children[0] is the pulse icon
+    function texts() { return { title: card.children[1].text, body: card.children[2].text } }
     property var log: ({})
     property int stepIndex: 0
     property var steps: [

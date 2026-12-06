@@ -38,7 +38,6 @@ Item {
 
   Image {
     id: img
-    anchors.fill: parent
     source: root.source
     fillMode: Image.PreserveAspectCrop
     asynchronous: true
@@ -51,6 +50,24 @@ Item {
     visible: false
   }
 
+  // Paused: the picture itself goes grey, at its decoded size, so the circle
+  // stays sharp under any scale (a layer on the Shape is drawn at our size).
+  MultiEffect {
+    id: grey
+    source: img
+    width: img.implicitWidth
+    height: img.implicitHeight
+    saturation: -0.8
+    visible: root.dim
+  }
+  ShaderEffectSource {
+    id: greyTexture
+    sourceItem: root.dim ? grey : null
+    hideSource: true
+    visible: false
+    textureSize: Qt.size(img.implicitWidth, img.implicitHeight)
+  }
+
   // Cut to a circle by the same vector renderer as the bar's ring, so the
   // two share one centre at any scale (a masked texture lands on the pixel
   // grid and sat up to a pixel off at 125 % and 150 %).
@@ -59,13 +76,11 @@ Item {
     visible: img.status === Image.Ready
     preferredRendererType: Shape.CurveRenderer
     opacity: root.dim ? 0.75 : 1
-    layer.enabled: root.dim
-    layer.effect: MultiEffect { saturation: -0.8 }
 
     ShapePath {
       strokeWidth: -1
       strokeColor: "transparent"
-      fillItem: img
+      fillItem: root.dim ? greyTexture : img
       // The picture comes in at its own size in screen pixels: scale it to
       // cover the circle and centre it ("object-fit: cover" on the web).
       fillTransform: {

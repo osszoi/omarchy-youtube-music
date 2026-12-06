@@ -37,10 +37,8 @@ Column {
     color: Color.accent
     font.family: card.family
     font.pixelSize: Style.font.iconLarge * 1.8
-    // Drawn once as a smooth texture, so scaling does not shimmer.
-    layer.enabled: true
-    layer.smooth: true
-    layer.mipmap: true
+    // vector glyph: smooth while it breathes, and sharp under the panel zoom
+    renderType: Text.CurveRendering
     transformOrigin: Item.Center
     // A slow breath: grows and brightens, then settles, never a hard beat.
     SequentialAnimation {
